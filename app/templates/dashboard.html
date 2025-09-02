@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2 class="dashboard-title">Dashboard</h2>
+
+    {% if not is_superadmin %}
+    <div class="form-card-container">
+        <div class="form-card">
+            <h3 class="form-card-header">Create New Doctor</h3>
+            <form method="POST" action="{{ url_for('main.upload_media') }}" enctype="multipart/form-data" class="general-form" id="upload-form">
+
+                <div class="input-group">
+                    <label for="name">Full Name:</label>
+                    <input type="text" id="name" name="name" placeholder="Enter full name" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="specialization">Specialization:</label>
+                    <select id="specialization" name="specialization" required onchange="toggleOtherField()">
+                        <option value="">Select Specialization</option>
+                        <option value="Cardiologist">Cardiologist</option>
+                        <option value="Dermatologist">Dermatologist</option>
+                        <option value="Endocrinologist">Endocrinologist</option>
+                        <option value="Gastroenterologist">Gastroenterologist</option>
+                        <option value="General Physician">General Physician</option>
+                        <option value="Hematologist">Hematologist</option>
+                        <option value="Nephrologist">Nephrologist</option>
+                        <option value="Neurologist">Neurologist</option>
+                        <option value="Oncologist">Oncologist</option>
+                        <option value="Ophthalmologist">Ophthalmologist</option>
+                        <option value="Orthopedist">Orthopedist</option>
+                        <option value="Pediatrician">Pediatrician</option>
+                        <option value="Psychiatrist">Psychiatrist</option>
+                        <option value="Pulmonologist">Pulmonologist</option>
+                        <option value="Radiologist">Radiologist</option>
+                        <option value="Rheumatologist">Rheumatologist</option>
+                        <option value="Surgeon">Surgeon</option>
+                        <option value="Urologist">Urologist</option>
+                        <option value="Others">Others</option>
+                    </select>
+                </div>
+
+                <div class="input-group" id="other-specialization-group" style="display: none;">
+                    <label for="other_specialization">Please Specify Other Specialization:</label>
+                    <input type="text" id="other_specialization" name="other_specialization" placeholder="Enter other specialization">
+                </div>
+
+                <div class="input-group">
+                    <label for="city">City:</label>
+                    <input type="text" id="city" name="city" placeholder="Enter city">
+                </div>
+
+                <div class="input-group">
+                    <label for="contact">Contact Number:</label>
+                    <input type="text" id="contact" name="contact" placeholder="Enter contact number">
+                </div>
+
+                <!-- === SIMPLIFIED UPLOAD SECTION === -->
+                <div class="input-group">
+                    <label for="media_file_input">Upload Media (Photo or Video):</label>
+                    <!-- A single, visible file input. This is much simpler and more reliable. -->
+                    <input type="file" id="media_file_input" name="media_file" class="file-input-styled" accept="image/*,video/*" required>
+                </div>
+                <!-- === END OF SIMPLIFIED UPLOAD SECTION === -->
+
+                <!-- The submit button -->
+                <button type="submit" class="primary-button" id="submit-button" style="margin-top: 20px;">Upload & Queue for Processing</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <h3 class="videos-list-title">{% if is_superadmin %}All Uploaded Doctors{% else %}My Uploaded Media{% endif %}</h3>
+
+    <!-- Filter and Download Controls -->
+    <div class="table-controls form-card-container">
+        <div class="form-card filter-card">
+            <h4 class="form-card-header" style="font-size: 18px;">Filter & Download Records</h4>
+            <form method="GET" action="{{ url_for('main.dashboard') }}" class="general-form filter-form">
+                {% if is_superadmin and all_managers %}
+                <div class="input-group">
+                    <label for="manager_search">Search Manager (by Name or Emp Code):</label>
+                    <input type="text" id="manager_search" placeholder="Type to filter list..." onkeyup="filterManagerDropdown()" style="margin-bottom: 5px;">
+                    <label for="manager_id">Filter by Manager:</label>
+                    <select id="manager_id" name="manager_id">
+                        <option value="">All Managers</option>
+                        {% for manager in all_managers %}
+                        <option value="{{ manager.id }}" {% if manager.id == selected_manager_id %}selected{% endif %}>
+                            {{ manager.display_name }} ({{ manager.username }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                <div class="input-group">
+                    <label for="start_date">Start Date:</label>
+                    <input type="date" id="start_date" name="start_date" value="{{ selected_start_date or '' }}">
+                </div>
+                <div class="input-group">
+                    <label for="end_date">End Date:</label>
+                    <input type="date" id="end_date" name="end_date" value="{{ selected_end_date or '' }}">
+                </div>
+                <div class="input-group">
+                    <label for="sort_order">Sort by Upload Date:</label>
+                    <select id="sort_order" name="sort_order">
+                        <option value="desc" {% if selected_sort_order == 'desc' %}selected{% endif %}>Newest First</option>
+                        <option value="asc" {% if selected_sort_order == 'asc' %}selected{% endif %}>Oldest First</option>
+                    </select>
+                </div>
+                <div class="form-buttons-group">
+                    <div class="top-buttons">
+                        <button type="submit" class="primary-button">Apply Filters</button>
+                        <a href="{{ url_for('main.dashboard') }}" class="primary-button clear-filter-button">Clear Filters</a>
+                    </div>
+                    {% if is_superadmin %}
+                    <a href="{{ url_for('main.download_report', **request.args) }}" class="action-button">Download Report</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if pagination.items %}
+    <div class="table-container">
+        <table id="video-table">
+            <thead>
+                <tr>
+                    <th>Doctor ID</th><th>Name</th><th>Specialization</th><th>Media</th><th>City</th><th>Contact</th><th>Status</th><th>Uploaded By</th><th>Uploaded At (IST)</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in pagination.items %}
+                <tr data-record-id="{{ record.id }}">
+                    <td>{{ record.doctor_id }}</td>
+                    <td>{{ record.name }}</td>
+                    <td>{{ record.specialization }}</td>
+                    <td>{{ record.media_type.capitalize() }}</td>
+                    <td>{{ record.city or '-' }}</td>
+                    <td>{{ record.contact or '-' }}</td>
+                    <td class="video-status">{{ record.status }}</td>
+                    <td>{{ record.uploader.display_name }} ({{ record.uploader.username }})</td>
+                    <td>{{ record.uploaded_at.astimezone(IST_TIMEZONE).strftime('%Y-%m-%d %H:%M:%S') if record.uploaded_at else '-' }}</td>
+                    <td class="video-actions">
+                        {% if record.status == 'Completed' %}
+                        <a href="{{ url_for('main.download_media', s3_key=record.output_file_path) }}" class="action-button download-button" target="_blank">Download</a>
+                        {% elif record.status == 'Failed' %}
+                        <span class="error-text">Failed</span>
+                        {% else %}
+                        <span class="processing-text">Processing...</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div class="pagination">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('main.dashboard', page=pagination.prev_num, **query_params) }}" class="pagination-link">« Previous</a>
+        {% endif %}
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+        {% if page_num %}
+        {% if page_num != pagination.page %}
+        <a href="{{ url_for('main.dashboard', page=page_num, **query_params) }}" class="pagination-link">{{ page_num }}</a>
+        {% else %}
+        <strong class="pagination-link current">{{ page_num }}</strong>
+        {% endif %}
+        {% else %}
+        <span class="pagination-link ellipsis">…</span>
+        {% endif %}
+        {% endfor %}
+        {% if pagination.has_next %}
+        <a href="{{ url_for('main.dashboard', page=pagination.next_num, **query_params) }}" class="pagination-link">Next »</a>
+        {% endif %}
+    </div>
+
+    {% else %}
+    <p>No records found matching the criteria.</p>
+    {% endif %}
+
+    <!-- ================================================================= -->
+    <!-- JAVASCRIPT SECTION -->
+    <!-- ================================================================= -->
+    <script>
+        function toggleOtherField() {
+            const specializationSelect = document.getElementById('specialization');
+            const otherGroup = document.getElementById('other-specialization-group');
+            const otherInput = document.getElementById('other_specialization');
+            if (specializationSelect.value === 'Others') {
+                otherGroup.style.display = 'block';
+                otherInput.required = true;
+            } else {
+                otherGroup.style.display = 'none';
+                otherInput.required = false;
+                otherInput.value = '';
+            }
+        }
+
+        function filterManagerDropdown() {
+            const searchInput = document.getElementById('manager_search');
+            const managerSelect = document.getElementById('manager_id');
+            const filter = searchInput.value.toLowerCase();
+            for (let option of managerSelect.options) {
+                if (option.value === "") {
+                    option.style.display = "";
+                    continue;
+                }
+                const txtValue = option.textContent || option.innerText;
+                option.style.display = txtValue.toLowerCase().indexOf(filter) > -1 ? "" : "none";
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+
+            // --- LOGIC TO PREVENT DUPLICATE UPLOADS ---
+            const uploadForm = document.getElementById('upload-form');
+            if (uploadForm) {
+                // MODIFICATION: Create a flag to track submission state
+                let isSubmitting = false;
+
+                uploadForm.addEventListener('submit', function(event) {
+                    // MODIFICATION: Check the flag first
+                    if (isSubmitting) {
+                        event.preventDefault(); // Stop the duplicate submission
+                        console.log('Duplicate submission blocked.');
+                        return;
+                    }
+
+                    const submitButton = document.getElementById('submit-button');
+                    const fileInput = document.getElementById('media_file_input');
+
+                    if (fileInput.files.length === 0) {
+                        alert('Please select a photo or video file to upload.');
+                        event.preventDefault(); // Stop the form submission
+                        return;
+                    }
+
+                    // MODIFICATION: Set the flag to true immediately
+                    isSubmitting = true;
+
+                    if (submitButton) {
+                        submitButton.disabled = true;
+                        submitButton.textContent = 'Uploading, Please Wait...';
+                    }
+                    // The form will now submit naturally
+                });
+            }
+            // --- END OF DUPLICATE UPLOAD LOGIC ---
+
+
+            // --- LIVE STATUS POLLING ---
+            const mediaTableBody = document.querySelector('#video-table tbody');
+            function updateMediaStatus() {
+                if (!mediaTableBody) return;
+
+                const rowsToUpdate = mediaTableBody.querySelectorAll('tr[data-record-id]');
+                rowsToUpdate.forEach(row => {
+                    const statusCell = row.querySelector('.video-status');
+                    if (statusCell && (statusCell.textContent.trim() === 'Pending' || statusCell.textContent.trim() === 'Processing')) {
+                        const recordId = row.dataset.recordId;
+                        fetch(`/status/${recordId}`)
+                            .then(response => {
+                                if (!response.ok) throw new Error('Network error');
+                                return response.json();
+                            })
+                            .then(data => {
+                                if (data.status && statusCell.textContent.trim() !== data.status) {
+                                    statusCell.textContent = data.status;
+                                    const actionsCell = row.querySelector('.video-actions');
+                                    if (data.status === 'Completed' && data.output_file_key) {
+                                        actionsCell.innerHTML = `<a href="/download/${data.output_file_key}" class="action-button download-button" target="_blank">Download</a>`;
+                                    } else if (data.status === 'Failed') {
+                                        actionsCell.innerHTML = `<span class="error-text">Failed</span>`;
+                                    }
+                                }
+                            })
+                            .catch(error => console.error('Error fetching status for record', recordId, ':', error));
+                    }
+                });
+            }
+            setInterval(updateMediaStatus, 5000);
+        });
+    </script>
+{% endblock %}

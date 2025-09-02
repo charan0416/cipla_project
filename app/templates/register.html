@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-card-container">
+    <div class="form-card">
+        <h2 class="form-card-header">Register New Manager Account</h2>
+        <!-- Corrected form action to use the blueprint -->
+        <form method="POST" action="{{ url_for('main.register_manager') }}" class="general-form">
+            <div class="input-group">
+                <label for="username">Username (Emp Code):</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="input-group">
+                <label for="display_name">Display Name:</label>
+                <input type="text" id="display_name" name="display_name" required>
+            </div>
+            <div class="input-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit" class="primary-button">Register Manager</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

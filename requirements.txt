@@ -1,0 +1,58 @@
+
+# requirements.txt
+
+# --- Core Flask Framework & Extensions ---
+# The web framework itself
+Flask
+
+# Handles user login sessions, authentication, and roles
+Flask-Login
+
+# Object-Relational Mapper (ORM) for interacting with the database
+Flask-SQLAlchemy
+
+# Core dependency for Flask, handles routing and requests
+Werkzeug
+
+
+# --- Database & Environment ---
+# MySQL driver for SQLAlchemy, allows connection to a MySQL database
+PyMySQL
+
+# Loads environment variables from a .env file into the application
+python-dotenv
+
+
+# --- Asynchronous Task Queue ---
+# The task queue system for handling background jobs.
+# [redis] installs the necessary client library to use Redis as a broker.
+celery[redis]
+
+
+# --- AWS Integration ---
+# Amazon Web Services SDK for Python, used for S3 integration
+boto3
+
+
+# --- Video, Image, and Data Processing ---
+# The library for video editing (adding intros/outros, graphics, etc.)
+moviepy==1.0.3
+
+# Core library for numerical operations, a dependency for moviepy
+numpy
+
+# Python Imaging Library, used for creating the lower-third graphic
+Pillow
+
+# Used for creating and handling the Excel reports
+pandas
+openpyxl
+
+
+# --- Production WSGI Server ---
+# A production-ready Web Server Gateway Interface (WSGI) server
+# used to run the Flask application.
+gunicorn
+
+eventlet
+cryptography

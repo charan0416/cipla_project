@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <!-- Correct path to the CSS file inside the static directory -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <!-- Corrected url_for to use the blueprint name 'main' -->
+            <a href="{{ url_for('main.dashboard') }}" class="logo">Dashboard</a>
+            <ul>
+                {% if current_user.is_authenticated %}
+                    <li>Hello, {{ current_user.display_name or current_user.username }}! ({{ current_user.role.capitalize() }})</li>
+                    {% if current_user.is_superadmin %}
+                        <li><a href="{{ url_for('main.register_manager') }}" class="nav-link">Register Manager</a></li>
+                    {% endif %}
+                    <li><a href="{{ url_for('main.logout') }}" class="nav-link">Logout</a></li>
+                {% else %}
+                    <li><a href="{{ url_for('main.login') }}" class="nav-link">Login</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+    <div class="main-wrapper">
+        <!-- This block will display flashed messages (e.g., success, error) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flashes">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        <!-- This is where the content of child templates will be injected -->
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

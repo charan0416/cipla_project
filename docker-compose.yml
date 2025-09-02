@@ -1,0 +1,72 @@
+# docker-compose.yml
+
+
+
+services:
+  # The MySQL Database Service
+  db:
+    image: mysql:8.0
+    volumes:
+      - db_data:/var/lib/mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    # We don't need to expose the port to the host if only other containers use it.
+    # You can add `ports: ["3306:3306"]` here for debugging with an external tool.
+
+  # The Redis Message Broker
+  redis:
+    image: redis:6.2-alpine
+    restart: always
+
+  # The Flask/Gunicorn Web Service (App Backend)
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # MODIFICATION: Use eventlet worker and increase workers
+    command: gunicorn --worker-class eventlet --workers 2 --bind 0.0.0.0:8000 run:app
+    volumes:
+      - static_volume:/app/app/static  # Shared volume for static files
+      # Mount video assets so the app can find them
+      - ./your_existing_intro_outro_videos:/your_existing_intro_outro_videos
+    env_file:
+      - ./.env
+    depends_on:
+      - db
+      - redis
+
+  # The Nginx Reverse Proxy (Frontend Web Server)
+  nginx:
+    build: ./nginx
+    volumes:
+      # Mount the static volume read-only for Nginx to serve files
+      - static_volume:/app/static:ro
+    ports:
+      - "80:80"  # Expose port 80 to the host machine
+    depends_on:
+      - web
+
+  # The Celery Background Worker
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # MODIFICATION: Add the pool type (-P eventlet)
+    command: celery -A celery_worker.celery_app worker -l info -P eventlet -c 2
+    volumes:
+      # Also mount the video assets for the worker
+      - ./your_existing_intro_outro_videos:/your_existing_intro_outro_videos
+    env_file:
+      - ./.env
+    depends_on:
+      - db
+      - redis
+
+# Define the named volumes for persistent storage
+volumes:
+  db_data:
+  static_volume:

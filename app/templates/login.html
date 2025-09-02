@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <div class="logo-group">
+                <img src="{{ url_for('static', filename='images/asia_book_of_records.png') }}" alt="Asia Book of Records" class="logo-img left">
+                <img src="{{ url_for('static', filename='images/defeat_hepatitis.png') }}" alt="Defeat Hepatitis" class="logo-img right defeat-hepatitis-logo">
+            </div>
+            <div class="tenvir-logo">
+                <img src="{{ url_for('static', filename='images/tenvir_AF.png') }}" alt="Tenvir AF Logo" class="tenvir-af-img">
+            </div>
+            <h2 class="welcome-text">Welcome Back</h2>
+            <p class="dashboard-access-text">Access your dashboard</p>
+        </div>
+        <!-- Corrected form action to use the blueprint -->
+        <form method="POST" action="{{ url_for('main.login') }}" class="login-form">
+            <div class="input-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter your Emp Code" required>
+            </div>
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="sign-in-button">Sign In</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

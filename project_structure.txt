@@ -1,0 +1,37 @@
+/cipla_video_app/
+|
+|-- app/
+|   |-- __init__.py
+|   |-- commands.py
+|   |-- config.py
+|   |-- extensions.py
+|   |-- models.py
+|   |-- routes.py
+|   |-- tasks.py
+|   |
+|   |-- static/
+|   |   |-- css/
+|   |   |   `-- style.css
+|   |   |-- fonts/
+|   |   |   |-- Roboto-Regular.ttf
+|   |   |   `-- Roboto-Bold.ttf
+|   |   `-- images/
+|   |       |-- asia_book_of_records.png
+|   |       |-- defeat_hepatitis.png
+|   |       `-- tenvir_AF.png
+|   |
+|   `-- templates/
+|       |-- base.html
+|       |-- dashboard.html
+|       |-- login.html
+|       `-- register.html
+|
+|-- your_existing_intro_outro_videos/   <-- CREATE THIS FOLDER
+|   |-- intro.mp4                       <-- ADD THIS FILE
+|   `-- part_3.mp4                      <-- ADD THIS FILE
+|
+|-- celery_worker.py
+|-- run.py
+|-- .env.example
+|-- README.md
+`-- requirements.txt
